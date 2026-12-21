@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#f2f6f3;font-family:Arial,sans-serif;color:#20352b}
+    .wrap{max-width:720px;margin:20px auto;padding:14px}
+    .head{background:#0b6b43;color:white;padding:22px;border-radius:14px 14px 0 0;text-align:center}
+    .head h1{font-size:22px;margin:0 0 6px}.head p{margin:4px;color:#f3d98b}
+    form,.result{background:white;padding:20px;border-radius:0 0 14px 14px;box-shadow:0 4px 18px #0001}
+    h2{font-size:17px;color:#0b6b43;border-bottom:1px solid #dce8df;padding-bottom:8px;margin-top:24px}
+    label{display:block;font-size:13px;font-weight:bold;margin:13px 0 6px}
+    input,select,textarea{width:100%;padding:12px;border:1px solid #cbd8cf;border-radius:8px;font-size:15px;background:white}
+    textarea{min-height:82px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    button{width:100%;border:0;border-radius:9px;padding:15px;background:#0b6b43;color:white;font-size:16px;font-weight:bold;margin-top:20px}
+    button:disabled{opacity:.55}.small{font-size:12px;color:#5d6c63;line-height:1.5}
+    .result{display:none;border-radius:14px;margin-top:12px}.success{color:#0b6b43;font-weight:bold}
+    @media(max-width:560px){.grid{grid-template-columns:1fr}.wrap{margin:0 auto;padding:8px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1>NEW MULTIPURPOSE ACADEMY</h1>
+    <p>An Academy Of Excellence</p>
+    <div><b>ONLINE ADMISSION CUM SCHOLARSHIP TEST 2027–28</b></div>
+    <p>শিশু শ্রেণি থেকে দশম শ্রেণি</p>
+  </div>
+  <form id="form">
+    <p class="small"><b>ফর্ম পূরণের শেষ তারিখ:</b> ১০ ডিসেম্বর ২০২৬<br>
+    <b>পরীক্ষা:</b> ১৩ ডিসেম্বর ২০২৬<br>
+    পরীক্ষার সময়সূচি Admit Card-এ দেওয়া হবে।</p>
+    <h2>A. Student Details</h2>
+    <label>Student's Full Name *</label><input name="studentName" required>
+    <div class="grid">
+      <div><label>Date of Birth *</label><input name="dob" type="date" required></div>
+      <div><label>Gender *</label><select name="gender" required><option value="">Select</option><option>Male</option><option>Female</option><option>Other</option></select></div>
+    </div>
+    <label>Applying for Class *</label>
+    <select name="applyingClass" required>
+      <option value="">Select class</option><option>Pre-Primary</option>
+      <option>Class 1</option><option>Class 2</option><option>Class 3</option>
+      <option>Class 4</option><option>Class 5</option><option>Class 6</option>
+      <option>Class 7</option><option>Class 8</option><option>Class 9</option><option>Class 10</option>
+    </select>
+    <label>Previous School</label><input name="previousSchool">
+    <h2>B. Parent / Guardian Details</h2>
+    <label>Father's Name *</label><input name="fatherName" required>
+    <label>Mother's Name *</label><input name="motherName" required>
+    <div class="grid">
+      <div><label>Guardian Mobile (10 digits) *</label><input name="mobile" inputmode="numeric" pattern="[0-9]{10}" maxlength="10" required></div>
+      <div><label>Alternate Mobile</label><input name="altMobile" inputmode="numeric" maxlength="10"></div>
+    </div>
+    <div class="grid">
+      <div><label>Occupation</label><input name="occupation"></div>
+      <div><label>Monthly Family Income (₹)</label><input name="income" inputmode="numeric"></div>
+    </div>
+    <h2>C. Address & Other Details</h2>
+    <label>Full Residential Address *</label><textarea name="address" required></textarea>
+    <label>Category</label><select name="category"><option value="">Select</option><option>General</option><option>SC</option><option>ST</option><option>OBC</option></select>
+    <h2>D. Documents (Optional)</h2>
+    <label>Student Photograph</label><input id="photo" type="file" accept="image/*">
+    <label>Birth Certificate / Aadhaar Document</label><input id="document" type="file" accept="image/*,.pdf">
+    <p class="small">Upload only clear, relevant documents. Do not upload unnecessary sensitive information.</p>
+    <h2>E. Declaration</h2>
+    <label style="font-weight:normal"><input style="width:auto" type="checkbox" required> I confirm that the information provided is true and correct.</label>
+    <button id="submit" type="submit">SUBMIT APPLICATION</button>
+    <p class="small">Submitting this form creates an application record and an admit card PDF. Keep the application number safely.</p>
+  </form>
+  <div class="result" id="result"></div>
+</div>
+<script>
+function fileData(input){
+  return new Promise(resolve=>{
+    const f=input.files[0]; if(!f) return resolve(null);
+    const r=new FileReader();
+    r.onload=()=>resolve({name:f.name,mimeType:f.type,data:String(r.result).split(",")[1]});
+    r.onerror=()=>resolve(null); r.readAsDataURL(f);
+  });
+}
+document.getElementById("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const btn=document.getElementById("submit"), result=document.getElementById("result");
+  btn.disabled=true; btn.textContent="Submitting...";
+  try{
+    const fd=new FormData(e.target), data={};
+    for(const [k,v] of fd.entries()) data[k]=v;
+    data.photo=await fileData(document.getElementById("photo"));
+    data.document=await fileData(document.getElementById("document"));
+    google.script.run.withSuccessHandler(r=>{
+      result.style.display="block";
+      result.innerHTML='<p class="success">Application submitted successfully!</p><p>Application Number: <b>'+r.applicationNumber+'</b></p><p><a href="'+r.admitCardUrl+'" target="_blank">Open / Download Admit Card PDF</a></p><p>Please save your application number and admit card.</p>';
+      e.target.reset(); btn.disabled=false; btn.textContent="SUBMIT APPLICATION";
+      result.scrollIntoView({behavior:"smooth"});
+    }).withFailureHandler(err=>{
+      alert(err.message||"Submission failed. Please try again.");
+      btn.disabled=false; btn.textContent="SUBMIT APPLICATION";
+    }).submitApplication(data);
+  }catch(err){alert(err.message);btn.disabled=false;btn.textContent="SUBMIT APPLICATION";}
+});
+</script>
+</body>
+</html>
